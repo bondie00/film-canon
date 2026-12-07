@@ -91,25 +91,22 @@ export default function VoterDetailPage() {
             <h2 className="text-xl font-black uppercase tracking-tight">
               {ballot.poll} poll
             </h2>
-            <span className="text-xs text-gray-500">
-              {ballot.films.length} {ballot.films.length === 1 ? 'film' : 'films'}
-              {ballot.jointWith?.length > 0 && (
-                <>
-                  {' · submitted jointly with '}
-                  {ballot.jointWith.map((n, i) => (
-                    <span key={n}>
-                      {i > 0 && ', '}
-                      <Link
-                        to={voterUrl(slugify(n))}
-                        className="font-bold text-black underline decoration-gray-300 hover:decoration-black"
-                      >
-                        {n}
-                      </Link>
-                    </span>
-                  ))}
-                </>
-              )}
-            </span>
+            {ballot.jointWith?.length > 0 && (
+              <span className="text-xs text-gray-500">
+                {'Submitted jointly with '}
+                {ballot.jointWith.map((n, i) => (
+                  <span key={n}>
+                    {i > 0 && ', '}
+                    <Link
+                      to={voterUrl(slugify(n))}
+                      className="font-bold text-black underline decoration-gray-300 hover:decoration-black"
+                    >
+                      {n}
+                    </Link>
+                  </span>
+                ))}
+              </span>
+            )}
           </div>
 
           <ol className="border-2 border-black bg-white divide-y divide-gray-200">
