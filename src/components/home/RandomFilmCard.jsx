@@ -73,7 +73,7 @@ function PollTable({ film, className = '' }) {
             <div className={`text-[10px] font-bold ${appeared ? 'text-gray-500' : 'text-gray-300'}`}>
               '{String(year).slice(2)}
             </div>
-            <div className={`text-sm font-black leading-tight ${appeared ? 'text-black' : 'text-gray-300'}`}>
+            <div className={`text-xs sm:text-sm font-black leading-tight ${appeared ? 'text-black' : 'text-gray-300'}`}>
               {appeared ? `#${p.rank}` : '·'}
             </div>
             <div className="text-[10px] text-gray-500 h-3.5">{appeared ? `${p.votes}v` : ''}</div>

@@ -19,7 +19,7 @@ import Footer from '../Footer'
  * aligned to that same column.
  */
 const WIDTHS = {
-  wide: 'max-w-7xl 3xl:max-w-wide',
+  wide: 'max-w-7xl 2xl:max-w-mid 3xl:max-w-wide',
   narrow: 'max-w-5xl 3xl:max-w-narrow',
 }
 

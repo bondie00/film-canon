@@ -21,7 +21,10 @@ import { POLL_YEARS } from '../../utils/polls'
  * the chart took over the rank trajectory — and scanning votes across polls was
  * never meaningful anyway, given the electorate grew 35x.
  *
- * Eight columns also put each cell directly above its point on the chart.
+ * Eight columns also put each cell directly above its point on the chart. Phones
+ * keep all eight in one row rather than wrapping to 4x2, which read in a zigzag
+ * and broke that alignment; the cells shrink instead (two-digit year, smaller
+ * rank, votes only).
  *
  * The secondary line leads with FILMS where a row carries a film count, which is
  * the aggregate case: the number that makes a director's or country's rank
@@ -35,27 +38,45 @@ export default function StandingStrip({ rows }) {
   if (!rows?.some(r => r.rank != null)) return null
 
   return (
-    <div className="grid grid-cols-4 sm:grid-cols-8 border-2 border-black divide-x divide-y sm:divide-y-0 divide-gray-200 mb-6">
+    <div className="grid grid-cols-8 border-2 border-black divide-x divide-gray-200 mb-6">
       {POLL_YEARS.map(year => {
         const row = byYear.get(year)
         const appeared = row && row.rank != null
         const votes = row?.votes || 0
+        const voteWord = votes === 1 ? 'vote' : 'votes'
         const detail = !appeared
           ? '—'
-          : `${row.films != null ? `${row.films.toLocaleString()} ${row.films === 1 ? 'film' : 'films'} · ` : ''}${votes.toLocaleString()} ${votes === 1 ? 'vote' : 'votes'}`
+          : `${row.films != null ? `${row.films.toLocaleString()} ${row.films === 1 ? 'film' : 'films'} · ` : ''}${votes.toLocaleString()} ${voteWord}`
         return (
-          <div key={year} className={`p-3 text-center ${appeared ? 'bg-white' : 'bg-gray-50'}`}>
-            <div className="text-[11px] font-bold uppercase tracking-widest text-gray-500">
-              {year}
+          <div key={year} className={`px-0.5 py-1.5 md:p-2 lg:p-3 text-center ${appeared ? 'bg-white' : 'bg-gray-50'}`}>
+            <div className="text-[10px] md:text-[11px] font-bold uppercase md:tracking-widest text-gray-500">
+              <span className="md:hidden">'{String(year).slice(2)}</span>
+              <span className="hidden md:inline">{year}</span>
             </div>
             <div
-              className={`text-xl font-black tabular-nums leading-tight mt-1 ${
+              className={`text-xs md:text-lg lg:text-xl font-black tabular-nums tracking-tight md:tracking-normal leading-tight mt-0.5 md:mt-1 ${
                 appeared ? 'text-black' : 'text-gray-300'
               }`}
             >
-              {appeared ? `#${row.rank.toLocaleString()}` : '—'}
+              {appeared ? (
+                <>
+                  {/* No thousands comma on phones: "#3,816" overflows the cell. */}
+                  <span className="md:hidden">#{row.rank}</span>
+                  <span className="hidden md:inline">#{row.rank.toLocaleString()}</span>
+                </>
+              ) : '—'}
             </div>
-            <div className={`text-xs tabular-nums ${appeared ? 'text-gray-600' : 'text-gray-300'}`}>
+            {/* Phones get votes alone, number over word: the full line won't fit an
+                eighth of the screen, and an unlabelled number would be ambiguous. */}
+            <div className={`md:hidden text-[10px] leading-tight tabular-nums ${appeared ? 'text-gray-600' : 'text-gray-300'}`}>
+              {appeared ? (
+                <>
+                  {votes.toLocaleString()}
+                  <span className="block text-[9px] text-gray-400">{voteWord}</span>
+                </>
+              ) : '—'}
+            </div>
+            <div className={`hidden md:block text-xs tabular-nums ${appeared ? 'text-gray-600' : 'text-gray-300'}`}>
               {detail}
             </div>
           </div>

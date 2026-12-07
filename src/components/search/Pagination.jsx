@@ -35,7 +35,7 @@ export default function Pagination({ currentPage, totalPages, onPageChange }) {
   const pageNumbers = getPageNumbers()
 
   return (
-    <div className="flex items-center justify-center gap-1.5">
+    <div className="flex flex-wrap items-center justify-center gap-1.5">
       {/* Prev button */}
       <button
         onClick={() => onPageChange(currentPage - 1)}

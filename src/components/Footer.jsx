@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom'
 import { PUBLIC_MODE } from '../lib/siteMode'
 
-export default function Footer() {
+// column: the width classes, matching Header's, for a page that widens past the
+// usual cap (the homepage at 4xl).
+export default function Footer({ column = 'max-w-7xl 2xl:max-w-mid 3xl:max-w-wide' }) {
   return (
     <footer className="surface-hatch border-t-2 border-black text-gray-600 py-12 mt-16">
-      <div className="max-w-6xl 3xl:max-w-wide mx-auto px-4">
+      <div className={`${column} mx-auto px-4 sm:px-6 lg:px-8`}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
             <h3 className="text-black font-bold mb-4">

@@ -31,7 +31,7 @@ function PollRankStrip({ film, activePoll }) {
           <div
             key={year}
             title={tip}
-            className={`flex-1 py-1 text-center text-[9px] leading-none font-bold tabular-nums tracking-tighter ${
+            className={`flex-1 min-w-0 overflow-hidden py-1 text-center text-[8px] sm:text-[9px] leading-none font-bold tabular-nums tracking-tighter ${
               isActive
                 ? 'bg-black text-white'
                 : appeared
@@ -52,7 +52,10 @@ function PollRankStrip({ film, activePoll }) {
  * `film` must already carry currentRank/currentVotes (see withCurrent).
  * square (default true) locks the tile to a 1:1 box for uniform galleries; pass
  * square={false} in tight grids (e.g. the country popovers) so the tile grows to
- * fit its title instead of clipping the second line.
+ * fit its title instead of clipping the second line. The lock only applies from
+ * `xl` up: a tile needs ~270px of width before a square holds its image, strip
+ * and four lines of text, and below xl the gallery's tiles run 165–318px (230px
+ * at lg, beside the filter rail). Narrower, every tile grows to fit its text.
  *
  * fade (default true) fades the tile in on mount. Pass fade={false} wherever the
  * container already animates the whole grid as a unit (Explore's poll change) or
@@ -69,7 +72,7 @@ export default function GridTile({ film, activePoll, square = true, fade = true 
       initial={fade ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className={`bg-white border-2 border-black flex flex-col overflow-hidden hover:shadow-lg transition-shadow ${square ? 'aspect-square' : ''}`}
+      className={`bg-white border-2 border-black flex flex-col overflow-hidden hover:shadow-lg transition-shadow ${square ? 'xl:aspect-square' : ''}`}
     >
       <Link to={filmUrl(film.key)} className="flex flex-col h-full min-h-0">
         {/* 16:9 image band — uncropped backdrop (poster fallback is blurred-cover so it fills without distortion) */}

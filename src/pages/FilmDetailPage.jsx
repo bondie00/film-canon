@@ -98,12 +98,17 @@ export default function FilmDetailPage() {
     : { text: 'text-black', dim: 'text-black/30', sub: 'text-black/60', link: 'decoration-black/30 hover:decoration-black', poster: 'border-black' }
   const hero = (
     <div className={`relative ${onDark ? 'bg-black' : 'surface-hatch border-b-2 border-black'}`}>
+      {/* Capped at the 1280px it's fetched at, so a wide screen never upscales
+          it; centred, it reads as a lit stage in the black band, always wider than
+          the text column. From lg the sides fade into the black rather than
+          stopping at a hard edge. Phones skip the fade — the image is small enough
+          there that losing its sides would leave little of it. */}
       {backdrop && (
         <img
           src={backdrop}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover opacity-40"
+          className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[1280px] h-full object-cover opacity-40 lg:[mask-image:linear-gradient(to_right,transparent,#000_15%,#000_85%,transparent)]"
         />
       )}
       <div className="relative max-w-5xl 3xl:max-w-narrow mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -122,8 +127,8 @@ export default function FilmDetailPage() {
               className={`w-40 flex-shrink-0 border-2 ${t.poster} self-start`}
             />
           )}
-          <div className={`${t.text} pt-1`}>
-              <h1 className="text-4xl sm:text-5xl font-black uppercase tracking-tight leading-none">
+          <div className={`${t.text} pt-1 min-w-0 flex-1`}>
+              <h1 className="text-4xl sm:text-5xl font-black uppercase tracking-tight leading-none break-words hyphens-auto">
                 {film.FilmTitle}
               </h1>
               {film.AlternateTitle && (

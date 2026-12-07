@@ -55,7 +55,7 @@ export default function DetailHeader({ crumb, chip, title, facts = [], aside = n
         </div>
       )}
 
-      <h1 className="mt-3 text-5xl sm:text-6xl font-black text-black uppercase tracking-tight leading-none">
+      <h1 className="mt-3 text-5xl sm:text-6xl font-black text-black uppercase tracking-tight leading-none break-words hyphens-auto">
         {title}
       </h1>
 
@@ -71,7 +71,7 @@ export default function DetailHeader({ crumb, chip, title, facts = [], aside = n
       )}
       </div>
 
-      {aside && <div className="shrink-0">{aside}</div>}
+      {aside && <div className="shrink-0 max-w-full">{aside}</div>}
     </div>
   )
 }

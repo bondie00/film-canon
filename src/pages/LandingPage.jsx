@@ -9,6 +9,14 @@ import { posterUrl, landscapeImage } from '../utils/filmImages'
 import { filmUrl } from '../lib/routes'
 import { PUBLIC_MODE } from '../lib/siteMode'
 
+// The homepage's column: the usual caps, then at 4xl exactly the width of an
+// 11-tile shelf (10 films + the Explore cap: 11 × 140px, 10 gap-3s, plus the
+// px-8 padding) — the length of most shelves, 2022's included. Bar, hero,
+// shelves and footer all take it, so the page keeps one edge on both sides;
+// the 12- and 13-tile shelves (1982, 1972, 1952) scroll, as every shelf does
+// below 4xl.
+const HOME_COLUMN = 'max-w-7xl 2xl:max-w-mid 3xl:max-w-wide 4xl:max-w-[calc(11*140px+10*0.75rem+4rem)]'
+
 const POLL_YEARS = [2022, 2012, 2002, 1992, 1982, 1972, 1962, 1952]
 const SHELF_MAX = 12 // top ~10, a little slack for ties at rank 10
 
@@ -51,14 +59,14 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Nav-only bar: the site name is the hero's title on this page. */}
-      <Header hideName />
+      <Header hideName column={HOME_COLUMN} />
 
       {/* HERO — name, what the site is, the two ways in; a random film beside it.
           The card sits centred in the hero: its bottom margin matches the top
           padding, less the 20px bottom padding. The text block is centred against
           the card, and the About link sits in the gap beneath it, on the bottom rule. */}
       <section className="border-b-2 border-black bg-white">
-        <div className="max-w-7xl 3xl:max-w-wide mx-auto px-4 sm:px-6 lg:px-8 pt-16 md:pt-20 pb-5 grid lg:grid-cols-[1fr_360px] gap-10">
+        <div className={`${HOME_COLUMN} mx-auto px-4 sm:px-6 lg:px-8 pt-16 md:pt-20 pb-5 grid lg:grid-cols-[1fr_360px] gap-10`}>
           <div className="flex flex-col">
             <h1 className="text-5xl md:text-7xl font-black text-black uppercase tracking-tight leading-[0.95] mb-5 lg:mt-auto">
               Cinema Canon
@@ -90,9 +98,9 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* POLL SHELVES. At 4xl the column widens past the page cap so every
-          shelf fits in one row (see tailwind.config.js). */}
-      <div className="max-w-7xl 3xl:max-w-wide 4xl:max-w-[2040px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      {/* POLL SHELVES. At 4xl the column widens to fit an 11-tile shelf (see
+          HOME_COLUMN); the bar, hero and footer widen with it. */}
+      <div className={`${HOME_COLUMN} mx-auto px-4 sm:px-6 lg:px-8 py-12`}>
         {!films ? (
           <div className="text-center py-20">
             <div className="inline-block w-8 h-8 border-4 border-black border-t-transparent rounded-full animate-spin mb-4" />
@@ -106,7 +114,7 @@ export default function LandingPage() {
       {/* VISUALIZATION GATEWAY — full build only; the public cut has nowhere for these to go. */}
       {!PUBLIC_MODE && (
       <section className="border-t-2 border-black bg-white">
-        <div className="max-w-7xl 3xl:max-w-wide mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="max-w-7xl 2xl:max-w-mid 3xl:max-w-wide mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <h2 className="text-3xl font-black text-black uppercase tracking-tight mb-6">Dig deeper</h2>
           {/* All five across at lg — a 4-column grid left the fifth card alone
               on a second row looking like an afterthought. */}
@@ -127,7 +135,7 @@ export default function LandingPage() {
       </section>
       )}
 
-      <Footer />
+      <Footer column={HOME_COLUMN} />
     </div>
   )
 }
@@ -136,13 +144,27 @@ function PollShelf({ shelf }) {
   const { year, films } = shelf
   const scrollRef = useRef(null)
   const scrollBy = (dir) => scrollRef.current?.scrollBy({ left: dir * 640, behavior: 'smooth' })
+  // The arrows show only when the row actually overflows: at 4xl most shelves
+  // fit exactly, and arrows that scroll nothing would read as broken.
+  const [overflows, setOverflows] = useState(true)
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const check = () => setOverflows(el.scrollWidth > el.clientWidth + 1)
+    check()
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [films.length])
 
   if (!films.length) return null
 
-  // At 4xl the shelf shrink-wraps its row, so the year rule and Explore
-  // button end where its posters do rather than at the widest shelf.
+  // The year rule and Explore button run the full column at every width, so
+  // both edges match the hero, the bar and every other shelf. Shrink-wrapping
+  // each shelf to its row instead, centred or not, gave every shelf its own
+  // edges, since shelves run 11, 12 or 13 tiles.
   return (
-    <section className="mb-12 4xl:w-fit 4xl:mx-auto">
+    <section className="mb-12">
       <div className="flex items-end justify-between gap-4 mb-3 border-b-2 border-black pb-2">
         <div className="min-w-0">
           <div className="flex items-baseline gap-3">
@@ -153,14 +175,14 @@ function PollShelf({ shelf }) {
           <button
             onClick={() => scrollBy(-1)}
             aria-label={`Scroll ${year} left`}
-            className="hidden sm:flex 4xl:hidden w-8 h-8 items-center justify-center border-2 border-black bg-white hover:bg-black hover:text-white font-black transition-colors"
+            className={`${overflows ? 'hidden sm:flex' : 'hidden'} w-8 h-8 items-center justify-center border-2 border-black bg-white hover:bg-black hover:text-white font-black transition-colors`}
           >
             ‹
           </button>
           <button
             onClick={() => scrollBy(1)}
             aria-label={`Scroll ${year} right`}
-            className="hidden sm:flex 4xl:hidden w-8 h-8 items-center justify-center border-2 border-black bg-white hover:bg-black hover:text-white font-black transition-colors"
+            className={`${overflows ? 'hidden sm:flex' : 'hidden'} w-8 h-8 items-center justify-center border-2 border-black bg-white hover:bg-black hover:text-white font-black transition-colors`}
           >
             ›
           </button>
@@ -175,7 +197,7 @@ function PollShelf({ shelf }) {
 
       <div
         ref={scrollRef}
-        className="flex gap-3 overflow-x-auto pb-2 snap-x 4xl:overflow-visible"
+        className="flex gap-3 overflow-x-auto pb-2 snap-x"
         style={{ scrollbarWidth: 'thin' }}
       >
         {films.map(film => <PosterCard key={film.key} film={film} />)}
