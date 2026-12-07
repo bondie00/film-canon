@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { buildRankIndex, resolveTarget, EMPTY_RANK_INDEX } from '../lib/rankDepth'
+import { buildRankIndex, resolveTarget, filmPassesDepth, pollKeyOf, EMPTY_RANK_INDEX } from '../lib/rankDepth'
 import { buildContinentIndex, filterFilmsByCountrySelection } from '../lib/geo'
 import { filterFilmsByGenres } from '../lib/genres'
 import { POLL_YEARS, VALID_POLLS } from './useFilterParams'
@@ -34,6 +34,7 @@ import { POLL_YEARS, VALID_POLLS } from './useFilterParams'
 // pages use — ?poll= has to mean the same thing on every page for the links
 // between them to carry it. Re-exported because callers already import it here.
 export { POLL_YEARS, VALID_POLLS }
+const POLL_OPTIONS = ['all', ...POLL_YEARS]
 const VALID_SORTS = ['votes', 'title-az', 'year-newest', 'year-oldest']
 
 export function useFilmQuery() {
@@ -150,32 +151,11 @@ export function useFilmQuery() {
   }, [films, pollKey, cutoffRank])
 
   // Step 2 — the filters that don't count their own options: title, director, year.
-  const narrowed = useMemo(() => {
-    let result = pollFiltered
-    if (selectedTitles.length > 0) {
-      result = result.filter(f =>
-        selectedTitles.some(t => f.FilmTitle === t || f.AlternateTitle === t)
-      )
-    }
-    if (selectedDirectors.length > 0) {
-      result = result.filter(f => f.directors.some(d => selectedDirectors.includes(d)))
-    }
-    if (yearStart) {
-      const start = parseInt(yearStart, 10)
-      result = result.filter(f => {
-        const y = parseInt(f.Year, 10)
-        return !isNaN(y) && y >= start
-      })
-    }
-    if (yearEnd) {
-      const end = parseInt(yearEnd, 10)
-      result = result.filter(f => {
-        const y = parseInt(f.Year, 10)
-        return !isNaN(y) && y <= end
-      })
-    }
-    return result
-  }, [pollFiltered, selectedTitles, selectedDirectors, yearStart, yearEnd])
+  const narrowed = useMemo(
+    () => narrowFilms(pollFiltered, { selectedTitles, selectedDirectors, yearStart, yearEnd }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [pollFiltered, selectedTitles.join('|'), selectedDirectors.join('|'), yearStart, yearEnd]
+  )
 
   // Step 3 — country and genre. Each picker counts its options against every
   // filter EXCEPT its own (otherwise every count would read as the number already
@@ -204,6 +184,39 @@ export function useFilmQuery() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [beforeGenre, genreKey]
   )
+
+  // Per-poll counts for the poll picker — the same facet rule as country and
+  // genre: every filter EXCEPT the poll itself, so a poll the current filters
+  // empty out renders disabled instead of opening onto a blank gallery. Rank depth
+  // counts, but resolved in each poll's own terms, exactly as switching to that
+  // poll would resolve it.
+  const rankIndexes = useMemo(() => {
+    if (!films) return null
+    return Object.fromEntries(POLL_OPTIONS.map(opt => [opt, buildRankIndex(films, String(opt))]))
+  }, [films])
+  const pollCounts = useMemo(() => {
+    if (!films || !rankIndexes) return null
+    const base = filterFilmsByGenres(
+      filterFilmsByCountrySelection(
+        narrowFilms(films, { selectedTitles, selectedDirectors, yearStart, yearEnd }),
+        { countries: selectedCountries, continents: selectedContinents },
+        continentIndex
+      ),
+      selectedGenres
+    )
+    const out = {}
+    POLL_OPTIONS.forEach(opt => {
+      const { cutoffRank: cutoff } = resolveTarget(rankIndexes[opt], topRank)
+      const key = pollKeyOf(String(opt))
+      out[opt] = base.filter(f => filmPassesDepth(f, key, cutoff)).length
+    })
+    return out
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    films, rankIndexes, topRank, continentIndex, yearStart, yearEnd,
+    selectedTitles.join('|'), selectedDirectors.join('|'),
+    selectedCountries.join('|'), selectedContinents.join('|'), genreKey,
+  ])
 
   // Step 4 — sort (relative to the active poll).
   const sorted = useMemo(() => {
@@ -303,6 +316,7 @@ export function useFilmQuery() {
     directorOptions,
     // pipeline
     pollFiltered,
+    pollCounts,
     beforeCountry,
     beforeGenre,
     filtered,
@@ -313,4 +327,33 @@ export function useFilmQuery() {
     onFilterChange,
     clearFilters,
   }
+}
+
+// Title, director and production year — the filters with no counts of their own.
+// Shared by the main pipeline and the poll picker's counts.
+function narrowFilms(films, { selectedTitles, selectedDirectors, yearStart, yearEnd }) {
+  let result = films
+  if (selectedTitles.length > 0) {
+    result = result.filter(f =>
+      selectedTitles.some(t => f.FilmTitle === t || f.AlternateTitle === t)
+    )
+  }
+  if (selectedDirectors.length > 0) {
+    result = result.filter(f => f.directors.some(d => selectedDirectors.includes(d)))
+  }
+  if (yearStart) {
+    const start = parseInt(yearStart, 10)
+    result = result.filter(f => {
+      const y = parseInt(f.Year, 10)
+      return !isNaN(y) && y >= start
+    })
+  }
+  if (yearEnd) {
+    const end = parseInt(yearEnd, 10)
+    result = result.filter(f => {
+      const y = parseInt(f.Year, 10)
+      return !isNaN(y) && y <= end
+    })
+  }
+  return result
 }

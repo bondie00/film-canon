@@ -26,6 +26,7 @@ export default function FilterPanel({
   countriesData,
   activePoll,
   onPollChange,
+  pollCounts = null,
   titleOptions,
   directorOptions,
   filmsForCountryCounts,
@@ -52,7 +53,14 @@ export default function FilterPanel({
   return (
     <FilterCard action={clear}>
       <FilterSection label="Poll Selection" first>
-        <PollGrid value={activePoll} onChange={onPollChange} />
+        <PollGrid
+          value={activePoll}
+          onChange={onPollChange}
+          counts={pollCounts}
+          emptyLabel={key => key === 'all'
+            ? 'No films match these filters'
+            : `No films match these filters in the ${key} poll`}
+        />
       </FilterSection>
 
       {/* Shared with the Countries hub and the country pages */}

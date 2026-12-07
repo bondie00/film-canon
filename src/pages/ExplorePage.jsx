@@ -17,7 +17,7 @@ export default function ExplorePage() {
   const {
     loading, error, poll, topRank, rankIndex, depthFilmCount, depthMinVotes, filters, page,
     countriesData, titleOptions, directorOptions,
-    beforeCountry, beforeGenre, sorted, getPollData, setParam, onFilterChange, clearFilters,
+    beforeCountry, beforeGenre, pollCounts, sorted, getPollData, setParam, onFilterChange, clearFilters,
   } = q
 
   const [showMobileFilters, setShowMobileFilters] = useState(false)
@@ -75,6 +75,7 @@ export default function ExplorePage() {
     countriesData,
     activePoll: poll,
     onPollChange: handlePollChange,
+    pollCounts,
     titleOptions,
     directorOptions,
     filmsForCountryCounts: beforeCountry,

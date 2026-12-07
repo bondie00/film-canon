@@ -14,6 +14,10 @@ const COLUMN_CLASS = {
  * Pass `counts` on a page scoped to one subject: polls that subject missed render
  * disabled rather than hidden, so the gaps in a country's or a director's run are
  * visible in the control itself.
+ *
+ * On /explore the counts follow the other filters, so the poll you're on can
+ * empty out under you (pick a director who missed it). It stays marked as the
+ * selection — dashed, greyed — rather than disappearing among the disabled ones.
  */
 export default function PollGrid({ value, onChange, counts = null, columns = 3, emptyLabel }) {
   return (
@@ -29,6 +33,7 @@ export default function PollGrid({ value, onChange, counts = null, columns = 3, 
             key={key}
             type="button"
             disabled={empty}
+            aria-pressed={active}
             onClick={() => onChange(key)}
             title={
               counts == null
@@ -38,7 +43,9 @@ export default function PollGrid({ value, onChange, counts = null, columns = 3, 
                   : `${count.toLocaleString()} ${count === 1 ? 'film' : 'films'}`
             }
             className={`py-2 text-sm font-black border-2 transition-colors ${
-              empty
+              empty && active
+                ? 'border-dashed border-black bg-gray-50 text-gray-400 cursor-not-allowed'
+                : empty
                 ? 'border-gray-200 bg-gray-50 text-gray-300 cursor-not-allowed'
                 : active
                   ? 'border-black bg-black text-white'
