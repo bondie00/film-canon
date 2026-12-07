@@ -1,13 +1,21 @@
 import { useState, useRef, useEffect } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import GlobalSearch from './search/GlobalSearch'
 import { PUBLIC_MODE } from '../lib/siteMode'
 
 // hideName: a nav-only bar, for a page whose hero carries the site name.
-// showAbout: show the About link in the public cut too (it is always on in the full build).
-export default function Header({ hideName = false, showAbout = false }) {
+export default function Header({ hideName = false }) {
   const [vizOpen, setVizOpen] = useState(false)
   const linkCls = 'text-gray-700 hover:text-black font-medium'
+  // The section you're in is marked, so its link reads as "you are here" rather
+  // than a link to the page you're already on. An underline, not bold: a heavier
+  // weight would widen the word and shift the bar between pages. NavLink matches
+  // the section's detail pages too (/directors/… keeps Directors marked) and sets
+  // aria-current="page" itself.
+  const navCls = ({ isActive }) =>
+    isActive
+      ? 'text-black font-medium underline decoration-2 underline-offset-8'
+      : linkCls
   // The homepage has its own, larger search box in the hero; a second one in
   // the bar above it would be the same control twice on one screen.
   const onHome = useLocation().pathname === '/'
@@ -48,22 +56,22 @@ export default function Header({ hideName = false, showAbout = false }) {
 
           <nav className={`hidden md:flex items-center space-x-8 ${hideName ? 'ml-auto' : ''}`}>
             {/* No Home link: the site name at the left is the way home. */}
-            <Link to="/explore" className={linkCls}>
+            <NavLink to="/explore" className={navCls}>
               Explore
-            </Link>
+            </NavLink>
             {/* The entity sections and the Visualizations menu belong to the
                 full build. The public cut's nav is Home and Explore. */}
             {!PUBLIC_MODE && (
               <>
-                <Link to="/countries" className={linkCls}>
+                <NavLink to="/countries" className={navCls}>
                   Countries
-                </Link>
-                <Link to="/directors" className={linkCls}>
+                </NavLink>
+                <NavLink to="/directors" className={navCls}>
                   Directors
-                </Link>
-                <Link to="/genres" className={linkCls}>
+                </NavLink>
+                <NavLink to="/genres" className={navCls}>
                   Genres
-                </Link>
+                </NavLink>
 
                 {/* Visualizations dropdown */}
                 <div className="relative" ref={vizRef}>
@@ -103,19 +111,16 @@ export default function Header({ hideName = false, showAbout = false }) {
                 </div>
 
                 {/* Blog does not exist yet; the placeholder stays out of the
-                    public cut. About is rendered after this block. */}
+                    public cut. About follows this block, in both builds. */}
                 <a href="#" className={linkCls}>
                   Blog
                 </a>
               </>
             )}
-            {/* About does not exist yet: a placeholder in the full build, and
-                in the public cut only where a page opts in (showAbout). */}
-            {(!PUBLIC_MODE || showAbout) && (
-              <a href="#" className={linkCls}>
-                About
-              </a>
-            )}
+            {/* In both builds: in the public cut it's the only link besides Explore. */}
+            <NavLink to="/about" className={navCls}>
+              About
+            </NavLink>
           </nav>
         </div>
       </div>

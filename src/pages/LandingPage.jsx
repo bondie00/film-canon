@@ -51,7 +51,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Nav-only bar: the site name is the hero's title on this page. */}
-      <Header hideName showAbout />
+      <Header hideName />
 
       {/* HERO — name, what the site is, the two ways in; a random film beside it.
           The card sits centred in the hero: its bottom margin matches the top
