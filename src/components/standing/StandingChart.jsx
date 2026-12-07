@@ -5,6 +5,7 @@ import {
 import {
   TOOLTIP_BOX_SM, TOOLTIP_TITLE_SM, TOOLTIP_VALUE_SM, TOOLTIP_DETAIL_SM,
 } from '../../utils/tooltip'
+import HelpTip from '../HelpTip'
 
 /**
  * Rank across the eight polls, one point per poll.
@@ -136,10 +137,12 @@ export default function StandingChart({
     )
   }
 
-  // Both ends of the depth range, for the caption. Named from the data rather
-  // than hardcoded so the sentence can't drift from what's drawn.
-  const shallowest = withFloors.reduce((a, b) => (b.floor < a.floor ? b : a))
-  const deepest = withFloors.reduce((a, b) => (b.floor > a.floor ? b : a))
+  // The first and last polls, named in the explanation. Read from the data rather
+  // than hardcoded so the figures match each page's own field — and so the
+  // sentence can't drift from what's drawn. Last place is a single vote in every
+  // poll for films, directors and countries alike, which the wording relies on.
+  const first = withFloors[0]
+  const last = withFloors[withFloors.length - 1]
 
   return (
     <div>
@@ -204,13 +207,28 @@ export default function StandingChart({
           />
         </ComposedChart>
       </ResponsiveContainer>
+      {/* What the depth band means, behind a "?" rather than as a caption: the
+          chart needs explaining once, and a caption repeats it on every visit. */}
+      <div className="mt-1">
+        <HelpTip label="What the dashed line means" align="left" side="top">
+          <p>
+            The dashed line marks "last place" in each poll, aka the rank of{' '}
+            {nounPlural} that received only one vote. In {first.year}, the last
+            place rank was {ordinal(first.floor)}, while in {last.year} the last
+            place rank was {ordinal(last.floor)} because more ballots were submitted
+            and thus many more {nounPlural} were selected. The further a point sits
+            above the line, the more prominent it was in the canon.
+          </p>
+        </HelpTip>
+      </div>
 
-      <p className="mt-2 text-xs text-gray-500 italic">
-        Shading marks ranks that poll never reached — the field ran{' '}
-        {shallowest.floor.toLocaleString()} {nounPlural} deep in {shallowest.year}, and{' '}
-        {deepest.floor.toLocaleString()} in {deepest.year}. A point at the edge of the
-        shading placed last that year.
-      </p>
     </div>
   )
+}
+
+/** 83 → '83rd', 1652 → '1,652nd'. */
+function ordinal(n) {
+  const tens = n % 100
+  const suffix = tens >= 11 && tens <= 13 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'
+  return `${n.toLocaleString()}${suffix}`
 }
