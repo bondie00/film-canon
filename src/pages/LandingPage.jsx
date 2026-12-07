@@ -53,25 +53,22 @@ export default function LandingPage() {
       {/* Nav-only bar: the site name is the hero's title on this page. */}
       <Header hideName showAbout />
 
-      {/* HERO — name, what the site is, the two ways in; a random film beside it. */}
+      {/* HERO — name, what the site is, the two ways in; a random film beside it.
+          The card sits centred in the hero: its bottom margin matches the top
+          padding, less the 20px bottom padding. The text block is centred against
+          the card, and the About link sits in the gap beneath it, on the bottom rule. */}
       <section className="border-b-2 border-black bg-white">
-        <div className="max-w-7xl 3xl:max-w-wide mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20 grid lg:grid-cols-[1fr_360px] gap-10 items-end">
-          <div>
-            <h1 className="text-5xl md:text-7xl font-black text-black uppercase tracking-tight leading-[0.95] mb-5">
+        <div className="max-w-7xl 3xl:max-w-wide mx-auto px-4 sm:px-6 lg:px-8 pt-16 md:pt-20 pb-5 grid lg:grid-cols-[1fr_360px] gap-10">
+          <div className="flex flex-col">
+            <h1 className="text-5xl md:text-7xl font-black text-black uppercase tracking-tight leading-[0.95] mb-5 lg:mt-auto">
               Cinema Canon
             </h1>
-            <p className="max-w-2xl text-lg leading-relaxed text-gray-700">
-              Every ten years since 1952, Sight &amp; Sound has asked critics to name the greatest
-              films ever made. This site has every poll, every ballot, and every film that got a
-              vote. Read across seventy years of polls and see how critics' idea of cinema
-              shifted along the way.
+            <p className="max-w-2xl text-xl md:text-2xl font-medium text-black">
+              Seven decades of the Sight &amp; Sound greatest films poll
             </p>
-            <Link to="/about" className="mt-3 inline-block text-sm font-bold uppercase tracking-wide text-black underline underline-offset-4 hover:no-underline">
-              About the project →
-            </Link>
 
             {/* Two co-equal ways in: search the canon, or jump straight to Explore. */}
-            <div className="mt-8 flex flex-col sm:flex-row sm:items-stretch gap-3">
+            <div className="mt-8 lg:mb-auto flex flex-col sm:flex-row sm:items-stretch gap-3">
               <GlobalSearch variant="hero" />
               <span className="self-center text-sm font-bold uppercase tracking-widest text-gray-400">or</span>
               <Link
@@ -82,9 +79,14 @@ export default function LandingPage() {
                 <span aria-hidden="true">→</span>
               </Link>
             </div>
+            <Link to="/about" className="mt-6 md:mt-10 self-start text-sm font-bold uppercase tracking-wide text-black underline underline-offset-4 hover:no-underline">
+              About the project →
+            </Link>
           </div>
 
-          <RandomFilmCard films={films} />
+          <div className="self-end mb-11 md:mb-[60px]">
+            <RandomFilmCard films={films} />
+          </div>
         </div>
       </section>
 
