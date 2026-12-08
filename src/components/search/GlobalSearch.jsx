@@ -26,15 +26,12 @@ function flatten(results) {
   results.films.forEach(f =>
     rows.push({ type: 'film', label: f.title, sub: [f.year, f.director].filter(Boolean).join(' · '), to: filmUrl(f.key) })
   )
-  // Directors and countries have no page of their own in the public cut, and a
-  // search row that lands on a filtered list reads as a broken promise next to
-  // the film and voter rows that open a page. They stay out of the results
-  // there; the film page still links each name to its Explore filter.
-  if (!PUBLIC_MODE) {
-    results.directors.forEach(d =>
-      rows.push({ type: 'director', label: d, sub: 'Director', to: directorUrl(d) })
-    )
-  }
+  // In the public cut directors have no page of their own; directorUrl sends
+  // the row to Explore filtered to that director, as the film page's director
+  // links do. Countries have no page there either and stay out of the results.
+  results.directors.forEach(d =>
+    rows.push({ type: 'director', label: d, sub: 'Director', to: directorUrl(d) })
+  )
   results.voters?.forEach(v =>
     rows.push({ type: 'voter', label: v.name, sub: 'Voter', to: voterUrl(v.slug) })
   )
@@ -111,7 +108,7 @@ export default function GlobalSearch({ variant = 'nav', className = '' }) {
         onKeyDown={onKeyDown}
         placeholder={
           PUBLIC_MODE
-            ? (isHero ? 'Search films and voters…' : 'Search films…')
+            ? (isHero ? 'Search films, directors and voters…' : 'Search…')
             : (isHero ? 'Search films, directors, countries…' : 'Search films, directors…')
         }
         aria-label="Search the canon"
