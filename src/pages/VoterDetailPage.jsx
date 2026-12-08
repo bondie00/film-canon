@@ -91,8 +91,19 @@ export default function VoterDetailPage() {
             <h2 className="text-xl font-black uppercase tracking-tight">
               {ballot.poll} poll
             </h2>
+            {ballot.uniqueness != null && (
+              <span
+                className="text-xs uppercase tracking-wide text-gray-500"
+                title={`More unique than ${ballot.uniqueness}% of ${ballot.poll} ballots`}
+              >
+                {'Uniqueness: '}
+                <span className="text-base font-black text-black tabular-nums">
+                  {ballot.uniqueness}
+                </span>
+              </span>
+            )}
             {ballot.jointWith?.length > 0 && (
-              <span className="text-xs text-gray-500">
+              <span className="basis-full text-xs text-gray-500">
                 {'Submitted jointly with '}
                 {ballot.jointWith.map((n, i) => (
                   <span key={n}>

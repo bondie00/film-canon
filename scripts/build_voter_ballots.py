@@ -23,9 +23,11 @@ Generates:
 """
 
 import json
+import math
 import re
 import sys
 import unicodedata
+from bisect import bisect_left
 from collections import defaultdict, Counter
 from pathlib import Path
 
@@ -101,6 +103,9 @@ def main():
     unmatched_picks = 0
     total_picks = 0
     joint_applied = 0
+    # One entry per ballot as submitted (a joint ballot once, not once per
+    # person), for the uniqueness pass: (poll, picks, [each person's ballot]).
+    physical = []
 
     for poll in POLLS:
         df = xl.parse(poll, header=0)
@@ -151,6 +156,7 @@ def main():
             else:
                 people = [raw]
 
+            copies = []
             for person in people:
                 pk = norm_name(person)
                 display = aliases.get(pk, person)
@@ -158,12 +164,17 @@ def main():
                 others = [p for p in people if p != person]
                 raw_to_people[raw].add(pk)
                 voters[pk]["raw"][display] += 1
-                voters[pk]["ballots"].append({
+                ballot = {
                     "poll": int(poll),
                     "country": country,
                     "films": picks,
                     **({"jointWith": others, "as": raw} if others else {}),
-                })
+                }
+                voters[pk]["ballots"].append(ballot)
+                copies.append(ballot)
+            physical.append((int(poll), picks, copies))
+
+    score_uniqueness(physical)
 
     out = {}
     for pk, v in voters.items():
@@ -206,6 +217,48 @@ def main():
     print(f"  joint ballots split onto both pages: {joint_applied}")
     print(f"  picks matched: {total_picks - unmatched_picks:,}/{total_picks:,} "
           f"({100*(total_picks-unmatched_picks)/total_picks:.2f}%)")
+
+
+def score_uniqueness(physical):
+    """How far each ballot strays from the rest of its poll.
+
+    A pick chosen by n of a poll's N ballots carries log2(N/n) bits of surprise:
+    0 for a film every ballot chose, log2(N) for one nobody else did. Nothing
+    per pick is written out: per-film markers were tried on the voter page
+    (rarity bars, then vote counts) and dropped, so only the ballot score ships.
+
+    A ballot's `uniqueness` is the mean surprise of its picks, as a percentile
+    within its own poll: the share of that poll's other ballots it beats
+    outright, 0-100. A mean rather than a sum, so 1952's ballots of 9 to 16
+    films compare fairly; strictly-beats, so tied ballots share a score (the
+    three 2022 ballots of nothing but solo picks all read 100).
+
+    Counts come from the matched picks, not films.json's vote columns, so a
+    ballot is only ever compared against the same ballots it's counted in.
+    """
+    by_poll = defaultdict(list)
+    for poll, picks, copies in physical:
+        by_poll[poll].append((picks, copies))
+
+    for poll, ballots in by_poll.items():
+        n_ballots = len(ballots)
+        chosen = Counter(p["key"] for picks, _ in ballots for p in picks)
+
+        means = []
+        for picks, copies in ballots:
+            means.append(
+                sum(math.log2(n_ballots / chosen[p["key"]]) for p in picks) / len(picks)
+                if picks else None
+            )
+
+        scored = sorted(m for m in means if m is not None)
+        for (picks, copies), m in zip(ballots, means):
+            if m is None:
+                continue
+            beaten = bisect_left(scored, m)
+            score = round(100 * beaten / (len(scored) - 1)) if len(scored) > 1 else 0
+            for b in copies:
+                b["uniqueness"] = score
 
 
 if __name__ == "__main__":
