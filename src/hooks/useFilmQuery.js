@@ -12,7 +12,7 @@ import { POLL_YEARS, VALID_POLLS } from './useFilterParams'
 // core canon. The old Database "list" view has been retired.
 //
 // URL params:
-//   poll       'all' | '1952'..'2022'            (default '2022')
+//   poll       'all' | '1952'..'2022'            (default '2022', or the newest poll with results — see below)
 //   top        film-count target (e.g. 100 = "the top ~100 films") or absent = all
 //              films. Resolved per poll to a rank cutoff; see lib/rankDepth.js.
 //   sort       'votes' | 'title-az' | 'year-newest' | 'year-oldest'  (default 'votes')
@@ -69,7 +69,6 @@ export function useFilmQuery() {
 
   // ---- Parse + validate URL state ----
   const rawPoll = searchParams.get('poll')
-  const poll = VALID_POLLS.includes(rawPoll) ? rawPoll : '2022'
   const rawSort = searchParams.get('sort')
   const sortBy = VALID_SORTS.includes(rawSort) ? rawSort : 'votes'
   const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1)
@@ -97,7 +96,57 @@ export function useFilmQuery() {
     !!yearStart ||
     !!yearEnd
 
-  // ---- Options + per-poll counts (for the filter UI) ----
+  // Repeated params arrive as a fresh array every render, so the memos below key
+  // on the joined content instead.
+  const genreKey = selectedGenres.join('|')
+  const continentIndex = useMemo(() => buildContinentIndex(countriesData), [countriesData])
+
+  // Per-poll counts for the poll picker — the same facet rule as country and
+  // genre: every filter EXCEPT the poll itself, so a poll the current filters
+  // empty out renders disabled instead of opening onto a blank gallery. Rank depth
+  // counts, but resolved in each poll's own terms, exactly as switching to that
+  // poll would resolve it.
+  const rankIndexes = useMemo(() => {
+    if (!films) return null
+    return Object.fromEntries(POLL_OPTIONS.map(opt => [opt, buildRankIndex(films, String(opt))]))
+  }, [films])
+  const pollCounts = useMemo(() => {
+    if (!films || !rankIndexes) return null
+    const base = filterFilmsByGenres(
+      filterFilmsByCountrySelection(
+        narrowFilms(films, { selectedTitles, selectedDirectors, yearStart, yearEnd }),
+        { countries: selectedCountries, continents: selectedContinents },
+        continentIndex
+      ),
+      selectedGenres
+    )
+    const out = {}
+    POLL_OPTIONS.forEach(opt => {
+      const { cutoffRank: cutoff } = resolveTarget(rankIndexes[opt], topRank)
+      const key = pollKeyOf(String(opt))
+      out[opt] = base.filter(f => filmPassesDepth(f, key, cutoff)).length
+    })
+    return out
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    films, rankIndexes, topRank, continentIndex, yearStart, yearEnd,
+    selectedTitles.join('|'), selectedDirectors.join('|'),
+    selectedCountries.join('|'), selectedContinents.join('|'), genreKey,
+  ])
+
+  // An explicit ?poll= is always honoured. Without one the default is 2022 —
+  // unless the other filters leave nothing there (a director whose films were
+  // all voted for in earlier polls, linked from search or a film page), in which
+  // case it's the most recent poll that does have results, rather than opening
+  // onto an empty gallery.
+  const poll = useMemo(() => {
+    if (VALID_POLLS.includes(rawPoll)) return rawPoll
+    if (!pollCounts || pollCounts['2022'] > 0) return '2022'
+    const latest = [...POLL_YEARS].reverse().find(y => pollCounts[y] > 0)
+    return latest ? String(latest) : '2022'
+  }, [rawPoll, pollCounts])
+
+  // ---- Options (for the filter UI) ----
   const titleOptions = useMemo(() => {
     if (!films) return []
     const titles = new Set()
@@ -162,7 +211,6 @@ export function useFilmQuery() {
   // selected), so each gets a "before" set with only the other one applied.
   // Country is countries OR continents, resolved to one flat Set so the two
   // dimensions cost the same as one.
-  const continentIndex = useMemo(() => buildContinentIndex(countriesData), [countriesData])
   const beforeGenre = useMemo(
     () => filterFilmsByCountrySelection(
       narrowed,
@@ -171,9 +219,6 @@ export function useFilmQuery() {
     ),
     [narrowed, selectedCountries, selectedContinents, continentIndex]
   )
-  // Repeated params arrive as a fresh array every render, so the memos below key
-  // on the joined content instead.
-  const genreKey = selectedGenres.join('|')
   const beforeCountry = useMemo(
     () => filterFilmsByGenres(narrowed, selectedGenres),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -184,39 +229,6 @@ export function useFilmQuery() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [beforeGenre, genreKey]
   )
-
-  // Per-poll counts for the poll picker — the same facet rule as country and
-  // genre: every filter EXCEPT the poll itself, so a poll the current filters
-  // empty out renders disabled instead of opening onto a blank gallery. Rank depth
-  // counts, but resolved in each poll's own terms, exactly as switching to that
-  // poll would resolve it.
-  const rankIndexes = useMemo(() => {
-    if (!films) return null
-    return Object.fromEntries(POLL_OPTIONS.map(opt => [opt, buildRankIndex(films, String(opt))]))
-  }, [films])
-  const pollCounts = useMemo(() => {
-    if (!films || !rankIndexes) return null
-    const base = filterFilmsByGenres(
-      filterFilmsByCountrySelection(
-        narrowFilms(films, { selectedTitles, selectedDirectors, yearStart, yearEnd }),
-        { countries: selectedCountries, continents: selectedContinents },
-        continentIndex
-      ),
-      selectedGenres
-    )
-    const out = {}
-    POLL_OPTIONS.forEach(opt => {
-      const { cutoffRank: cutoff } = resolveTarget(rankIndexes[opt], topRank)
-      const key = pollKeyOf(String(opt))
-      out[opt] = base.filter(f => filmPassesDepth(f, key, cutoff)).length
-    })
-    return out
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    films, rankIndexes, topRank, continentIndex, yearStart, yearEnd,
-    selectedTitles.join('|'), selectedDirectors.join('|'),
-    selectedCountries.join('|'), selectedContinents.join('|'), genreKey,
-  ])
 
   // Step 4 — sort (relative to the active poll).
   const sorted = useMemo(() => {
