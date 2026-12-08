@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { FilterLabel, ClearButton } from './FilterCard'
-import { isFormatTag } from '../../lib/genres'
+import { isFormatTag, filterTagsOf, PINNED_LAST } from '../../lib/genres'
 
 /**
  * The genre picker: a search box over a grouped, expandable checkbox list, with
@@ -13,8 +13,8 @@ import { isFormatTag } from '../../lib/genres'
  * GENRE (what kind of film, what it's about) and FORMAT (Short, Silent,
  * Animation, TV…: what the work IS). The split mirrors lib/genres.js. Unlike a
  * continent, a group is not itself a filter — "any format" isn't a question —
- * so its header only expands and collapses. Genre opens expanded; Format starts
- * collapsed, since it's the less common reach.
+ * so its header only expands and collapses. Both start
+ * collapsed, so opening the list shows just the two headers.
  *
  * ## Picks narrow
  *
@@ -29,10 +29,10 @@ import { isFormatTag } from '../../lib/genres'
  *
  * `films` is the caller's view MINUS the genre filter.
  */
-export default function GenreFilter({ films, selected = [], onChange, label = 'Genre' }) {
+export default function GenreFilter({ films, selected = [], onChange, label = 'Genre / Format' }) {
   const [search, setSearch] = useState('')
   const [open, setOpen] = useState(false)
-  const [expanded, setExpanded] = useState({ Genre: true, Format: false })
+  const [expanded, setExpanded] = useState({ Genre: false, Format: false })
   const rootRef = useRef(null)
   const listRef = useRef(null)
 
@@ -62,8 +62,9 @@ export default function GenreFilter({ films, selected = [], onChange, label = 'G
     const base = new Map()
     const narrowed = new Map()
     ;(films || []).forEach(film => {
-      const tags = film.genres || []
-      const matchesPicks = selected.every(g => tags.includes(g))
+      const tags = filterTagsOf(film)
+      const raw = film.genres || []
+      const matchesPicks = selected.every(g => tags.includes(g) || raw.includes(g))
       tags.forEach(tag => {
         base.set(tag, (base.get(tag) || 0) + 1)
         if (matchesPicks) narrowed.set(tag, (narrowed.get(tag) || 0) + 1)
@@ -73,7 +74,8 @@ export default function GenreFilter({ films, selected = [], onChange, label = 'G
     selected.forEach(tag => { if (!base.has(tag)) base.set(tag, 0) })
 
     const rows = [...base.entries()]
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .sort((a, b) =>
+        PINNED_LAST.has(a[0]) - PINNED_LAST.has(b[0]) || b[1] - a[1] || a[0].localeCompare(b[0]))
       .map(([name]) => ({ name, count: narrowed.get(name) || 0 }))
 
     return [
@@ -132,7 +134,7 @@ export default function GenreFilter({ films, selected = [], onChange, label = 'G
         value={search}
         onChange={e => setSearch(e.target.value)}
         onFocus={() => setOpen(true)}
-        placeholder={selected.length > 0 ? 'Add more…' : 'Search genres…'}
+        placeholder={selected.length > 0 ? 'Add more…' : 'Search genres & formats…'}
         className="w-full px-2 py-1.5 border-2 border-black text-sm bg-white focus:outline-none focus:ring-2 focus:ring-black"
       />
 

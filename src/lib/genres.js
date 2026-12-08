@@ -18,16 +18,43 @@
  */
 
 export const FORMAT_TAGS = new Set([
-  'Short', 'Video Game', 'Silent', 'Animation', 'Anthology', 'TV Movie',
+  'Short', 'Video Game', 'Silent', 'Animation', 'TV Movie',
   'TV Mini-series', 'TV Series', 'Newsreel', 'Music Video', 'Social Media',
   'YouTube Video', 'Installation', 'VR', 'Unmade Film', 'Curated Program',
 ])
 
 export const THEME_TAGS = new Set([
-  'LGBTQ+', 'Music', 'Family', 'Erotica', 'Sport', 'Docufiction',
+  'LGBTQ+', 'Family', 'Erotica', 'Sport', 'Docufiction',
 ])
 
-export const isFormatTag = tag => FORMAT_TAGS.has(tag)
+/**
+ * Filter-only groupings of rare format tags. The tags themselves are unchanged
+ * (film pages and the Genres hub still show them one by one); only the filter
+ * list folds them into one row each. A film matches a bucket if it carries any
+ * of the bucket's tags. "Other" holds every format with fewer than five films.
+ * The bucket name is the value stored in ?genre=.
+ */
+export const FILTER_BUCKETS = {
+  'TV Series/Mini-series': ['TV Series', 'TV Mini-series'],
+  Other: [
+    'Installation', 'VR', 'Music Video', 'Newsreel', 'YouTube Video',
+    'Social Media', 'Unmade Film', 'Video Game', 'Curated Program',
+  ],
+}
+
+/** Buckets that always sort to the end of their group, whatever their count. */
+export const PINNED_LAST = new Set(['Other'])
+
+const TAG_TO_BUCKET = Object.fromEntries(
+  Object.entries(FILTER_BUCKETS).flatMap(([bucket, tags]) => tags.map(t => [t, bucket]))
+)
+
+/** A film's tags as the filter lists them: rare formats folded into their bucket. */
+export function filterTagsOf(film) {
+  return [...new Set((film.genres || []).map(t => TAG_TO_BUCKET[t] || t))]
+}
+
+export const isFormatTag = tag => FORMAT_TAGS.has(tag) || tag in FILTER_BUCKETS
 
 /**
  * Keep films carrying EVERY selected tag.
@@ -42,7 +69,9 @@ export function filterFilmsByGenres(films, genres) {
   if (!films || !genres?.length) return films
   return films.filter(f => {
     const tags = f.genres || []
-    return genres.every(g => tags.includes(g))
+    const listed = filterTagsOf(f)
+    // A raw tag still matches (the Genres hub links ?genre=Installation).
+    return genres.every(g => listed.includes(g) || tags.includes(g))
   })
 }
 

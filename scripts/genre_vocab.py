@@ -75,7 +75,6 @@ FORMAT_TAGS = {
     "Video Game",        # BioShock: voted for as a film, is not one (2026-09-13)
     "Silent",            # no dialogue, NOT "made before 1930" -- cf. The Artist
     "Animation",         # a medium, not a subject: an animated film is also a comedy
-    "Anthology",         # portmanteau / omnibus
     "TV Movie",          # one-off made for television (Histoire(s) du cinema)
     "TV Mini-series",    # closed run (The Decalogue, Berlin Alexanderplatz)
     "TV Series",         # ongoing (Twin Peaks: The Return)
@@ -101,7 +100,7 @@ FORMAT_TAGS = {
 # never a form. So it can never stand alone as the answer to "what kind of film is
 # this", and Drama survives beside it. Verified across the 94 films where Drama plus
 # one of these is the whole content description -- displacing Drama would leave
-# Moonlight as "LGBTQ+", Whiplash as "Music", Fat City as "Sport". All worse.
+# Moonlight as "LGBTQ+", Fat City as "Sport". All worse.
 #
 # Not lesser, just insufficient: at 163 films LGBTQ+ is larger than Mystery,
 # Musical, Sci-Fi, Fantasy or Western.
@@ -127,8 +126,10 @@ FORMAT_TAGS = {
 #           reconstructs events (October, All the President's Men), essay films
 #           (Histoire(s), Handsworth Songs), or neorealist casting of amateurs
 #           (La Terra Trema) -- none of those makes a nonfiction claim to cross.
+# Family -- suitable for children, NOT only made for them (decided 2026-12-07).
+#           It's a Wonderful Life and Meet Me in St. Louis belong as much as Dumbo.
 THEME_TAGS = {
-    "LGBTQ+", "Music", "Family", "Erotica", "Sport", "Docufiction",
+    "LGBTQ+", "Family", "Erotica", "Sport", "Docufiction",
 }
 
 # FORM: content that IS sufficient -- each of these answers "what kind of film is
