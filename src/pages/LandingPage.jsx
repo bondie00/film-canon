@@ -7,7 +7,6 @@ import RandomFilmCard from '../components/home/RandomFilmCard'
 import { loadFilms } from '../utils/filmsData'
 import { posterUrl, landscapeImage } from '../utils/filmImages'
 import { filmUrl } from '../lib/routes'
-import { PUBLIC_MODE } from '../lib/siteMode'
 
 // The homepage's column: the usual caps, then at 4xl exactly the width of an
 // 11-tile shelf (10 films + the Explore cap: 11 × 140px, 10 gap-3s, plus the
@@ -19,17 +18,6 @@ const HOME_COLUMN = 'max-w-7xl 2xl:max-w-mid 3xl:max-w-wide 4xl:max-w-[calc(11*1
 
 const POLL_YEARS = [2022, 2012, 2002, 1992, 1982, 1972, 1962, 1952]
 const SHELF_MAX = 12 // top ~10, a little slack for ties at rank 10
-
-// Countries, Directors and Genres lead, in that order: they're the entity
-// sections — hubs the header also carries at top level (Genres has no detail
-// pages yet). The other two are single visualizations.
-const VIZ_CARDS = [
-  { to: '/countries', title: 'Countries', blurb: 'Where the canon comes from — a world map of 117 countries.' },
-  { to: '/directors', title: 'Directors', blurb: 'Whose films the critics keep choosing, and how deep each filmography runs.' },
-  { to: '/genres', title: 'Genres', blurb: 'What kinds of film make the canon, and the one film each genre leans on.' },
-  { to: '/visualizations/decades', title: 'Decades & Age', blurb: 'Which eras the critics keep returning to.' },
-  { to: '/visualizations/evolution', title: 'Canon Evolution', blurb: 'How films climbed and fell across seven decades of polls.' },
-]
 
 export default function LandingPage() {
   const [films, setFilms] = useState(null)
@@ -110,30 +98,6 @@ export default function LandingPage() {
           shelves.map(shelf => <PollShelf key={shelf.year} shelf={shelf} />)
         )}
       </div>
-
-      {/* VISUALIZATION GATEWAY — full build only; the public cut has nowhere for these to go. */}
-      {!PUBLIC_MODE && (
-      <section className="border-t-2 border-black bg-white">
-        <div className="max-w-7xl 2xl:max-w-mid 3xl:max-w-wide mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <h2 className="text-3xl font-black text-black uppercase tracking-tight mb-6">Dig deeper</h2>
-          {/* All five across at lg — a 4-column grid left the fifth card alone
-              on a second row looking like an afterthought. */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-            {VIZ_CARDS.map(card => (
-              <Link
-                key={card.to}
-                to={card.to}
-                className="group border-2 border-black bg-white p-6 hover:bg-black hover:text-white transition-colors"
-              >
-                <div className="text-xl font-black uppercase tracking-tight">{card.title}</div>
-                <p className="mt-2 text-sm text-gray-600 group-hover:text-gray-300">{card.blurb}</p>
-                <div className="mt-4 text-xs font-bold uppercase tracking-wide">Open →</div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-      )}
 
       <Footer column={HOME_COLUMN} />
     </div>
