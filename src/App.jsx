@@ -14,6 +14,7 @@ import DecadesPage from './pages/DecadesPage'
 import AboutPage from './pages/AboutPage'
 import NotFound from './components/layout/NotFound'
 import PageShell from './components/layout/PageShell'
+import EditionSwitch from './components/layout/EditionSwitch'
 import { PUBLIC_MODE } from './lib/siteMode'
 
 // The former Database page (/search) is now the unified /explore surface.
@@ -63,6 +64,7 @@ function App() {
   return (
     <Router>
       <ScrollToTop />
+      <EditionSwitch />
       <Routes>
         {/* The public cut: the routes every build has. */}
         <Route path="/" element={<LandingPage />} />
