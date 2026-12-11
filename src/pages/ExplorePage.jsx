@@ -98,15 +98,18 @@ export default function ExplorePage() {
   return (
     <PageShell>
       {/* Same header as the hubs: the figures describe the set the rail selects,
-          and the last fact names that selection in grey. */}
+          and the last fact names that selection. Unlike the hubs, every fact here
+          is black, the selection included. */}
       <DetailHeader
         title="Explore"
         facts={[
-          <Figure key="films" value={sorted.length.toLocaleString()}>
-            {sorted.length === 1 ? 'film' : 'films'}
-          </Figure>,
-          <span key="votes" className="tabular-nums">{votesLabel(totalVotes)}</span>,
-          <span key="filter" className="text-gray-400">
+          <span key="films" className="text-black">
+            <Figure value={sorted.length.toLocaleString()}>
+              {sorted.length === 1 ? 'film' : 'films'}
+            </Figure>
+          </span>,
+          <span key="votes" className="tabular-nums text-black">{votesLabel(totalVotes)}</span>,
+          <span key="filter" className="text-black">
             {selectionText({ poll, topRank, depthFilmCount, depthMinVotes, filters })}
           </span>,
         ]}
@@ -173,7 +176,7 @@ export default function ExplorePage() {
 
 /* ------------------------------ sub-components ------------------------------ */
 
-// The grey last fact: poll and depth as the hubs word them, then any narrowing
+// The last fact: poll and depth as the hubs word them, then any narrowing
 // filters. Continents are named as themselves — this line is where selecting a
 // continent used to spell out all forty of its countries.
 function selectionText({ poll, topRank, depthFilmCount, depthMinVotes, filters }) {
